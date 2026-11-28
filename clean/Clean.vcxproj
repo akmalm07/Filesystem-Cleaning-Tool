@@ -97,21 +97,23 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="include\enums.h" />
     <ClInclude Include="include\commands.h" />
+    <ClInclude Include="include\console_text.h" />
     <ClInclude Include="include\file_metadata.h" />
-    <ClInclude Include="include\kcluster.h" />
+    <ClInclude Include="include\learning.h" />
+    <ClInclude Include="include\learning_graphs.h" />
+    <ClInclude Include="include\learning_state.h" />
     <ClInclude Include="global\headers.h" />
-    <ClInclude Include="include\main.h" />
-    <ClInclude Include="include\pritty_text.h" />
     <ClInclude Include="include\suggestions.h" />
     <ClInclude Include="include\systems.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="src\pritty_text.cpp" />
     <ClCompile Include="src\commands.cpp" />
+    <ClCompile Include="src\console_text.cpp" />
     <ClCompile Include="src\file_metadata.cpp" />
-    <ClCompile Include="src\kcluster.cpp" />
+    <ClCompile Include="src\learning.cpp" />
+    <ClCompile Include="src\learning_graphs.cpp" />
+    <ClCompile Include="src\learning_state.cpp" />
     <ClCompile Include="src\suggestions.cpp" />
     <ClCompile Include="global\headers.cpp">
       <AdditionalOptions>/Ycheaders.h %(AdditionalOptions)</AdditionalOptions>

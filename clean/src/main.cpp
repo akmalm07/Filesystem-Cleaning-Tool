@@ -1,62 +1,80 @@
 #include "headers.h"
-#include "file_metadata.h"
 #include "commands.h"
-#include "pritty_text.h"
+#include "console_text.h"
 
-int main(int argc, char* argv[])
+#ifdef _WIN32
+#include <shellapi.h>
+#ifdef _MSC_VER
+#pragma comment(lib, "Shell32.lib")
+#endif
+
+namespace
 {
-
-	if (argc < 2)
+	class Utf8ConsoleOutput
 	{
-		clean::print_help();
-		return 0;
-	}
-
-	/*
-	int frame = 0;
-	clean::loading_bar(30, 0.0f);
-	while (frame <= 100)
-	{
-		std::this_thread::sleep_for(std::chrono::milliseconds(10));
-		std::cout << clean::loading_bar(30, frame / 100.0f) << std::flush;
-		frame++;
-	}
-	std::cout.flush();
-	std::cout << std::endl << "Finished!" << std::endl;
-	*/
-	std::vector<std::string_view> options(argv + 2, argv + argc);
-
-	std::unique_ptr<clean::Command> cmd = clean::create_command(argv[1]);
-	if (cmd)
-	{
-		try
+	public:
+		Utf8ConsoleOutput() { SetConsoleOutputCP(CP_UTF8); }
+		~Utf8ConsoleOutput()
 		{
-			cmd->execute(options);
+			std::cout.flush();
+			std::cerr.flush();
+			if (previous) SetConsoleOutputCP(previous);
 		}
-		catch (const std::exception& e)
+
+	private:
+		const UINT previous = GetConsoleOutputCP();
+	};
+}
+
+int main()
+#else
+int main(int argc, char* argv[])
+#endif
+{
+#ifdef _WIN32
+	Utf8ConsoleOutput console;
+#endif
+	try
+	{
+		std::vector<std::string_view> arguments;
+#ifdef _WIN32
+		int argc = 0;
+		std::unique_ptr<wchar_t*, decltype(&LocalFree)> wideArgs(
+			CommandLineToArgvW(GetCommandLineW(), &argc), LocalFree);
+		if (!wideArgs) throw std::runtime_error("Could not read command-line arguments.");
+
+		std::vector<std::string> utf8Args;
+		utf8Args.reserve(argc);
+		for (int i = 1; i < argc; ++i)
 		{
-			clean::print_error(e.what());
+			auto text = std::filesystem::path(wideArgs.get()[i]).u8string();
+			utf8Args.emplace_back(text.begin(), text.end());
+		}
+		arguments.assign(utf8Args.begin(), utf8Args.end());
+#else
+		arguments.assign(argv + 1, argv + argc);
+#endif
+		if (arguments.empty())
+		{
+			clean::print_help();
+			return 0;
+		}
+
+		const auto command = arguments.front();
+		auto handler = clean::create_command(command);
+		if (!handler)
+		{
+			std::cout << clean::red("Error: Unknown command '") << command << clean::red("'") << std::endl;
+			clean::print_help();
 			return 1;
 		}
+
+		handler->execute({ arguments.begin() + 1, arguments.end() });
+		return 0;
 	}
-	else
+	catch (const std::exception& e)
 	{
-		std::cout << clean::red("Error: Unknown command '") << argv[1] << clean::red("'") << std::endl;
-		clean::print_help();
+		clean::print_error(e.what());
 		return 1;
 	}
-
-
-	//std::cout << "Argc: " << argc << std::endl;
-
-	//for (int i = 0; i < argc; ++i)
-	//{
-	//	std::cout << "Argv[" << i << "]: " << argv[i] << std::endl;
-	//}
-
-	//clean::FileMetaData meta = clean::get_file_metadata(argv[1]);
-
-	//clean::print_data(meta);
-	
-
 }

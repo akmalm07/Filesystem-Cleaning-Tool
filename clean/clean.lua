@@ -2,91 +2,33 @@ project "Clean"
     location "."
     kind "ConsoleApp"
     language "C++"
-    cppdialect "C++latest"
+    cppdialect "C++23"
     staticruntime "on"
 
     targetdir ("bin/" .. outputdir .. "/%{prj.name}")
     objdir ("bin-int/" .. outputdir .. "/%{prj.name}")
 
-    -- Include directories
-    includedirs 
-    {
-        --"%{IncludeDir.item}",
-        "global",            
-        "include",
-        "json",
-        "src"
-    }
+    includedirs { "global", "include" }
+    files { "src/**.cpp", "include/**.h", "global/**.cpp", "global/**.h" }
 
-    -- Files
-    files 
-    {
-        "src/**.cpp",           
-        "include/**.h",     
-        "include/**.inl",     
-
-        "global/**.h",
-        "global/**.cpp",
-
-        "json/**.json",
-
-    }
-
-    --[[
-    -- Library directories
-    libdirs 
-    { 
-        "%{LibDir.item}",
-    }
-
-    -- Links
-    links 
-    { 
-        "item",
-    }
-    pchheader "headers.h"
-    pchsource "headers.cpp"
-   
-    defines { "ITEM" }
-    --]]
-    
-
-
-    -- Toolset and compiler settings
-    filter "toolset:msc"
-        toolset "msc-v143" --
-        buildoptions { "/std:c++23" } 
-        
-    filter "toolset:gcc or toolset:clang"
-        buildoptions { "-std=c++23" }
-
-    -- Configuration settings
     filter "configurations:Debug"
         defines "DEBUG"
         symbols "On"
         optimize "Off"
-        runtime "Release"  
+        runtime "Release"
 
     filter "configurations:Release"
+        defines "NDEBUG"
         symbols "Off"
         optimize "On"
-        defines "NDEBUG"
-        runtime "Release"  
+        runtime "Release"
 
-    -- Windows system settings
     filter "system:windows"
         systemversion "latest"
         defines "PLATFORM_WINDOWS"
-    
-    -- Visual Studio specific settings
+        links { "ole32", "uuid" }
+
     filter "action:vs*"
         defines "_CRT_SECURE_NO_WARNINGS"
-        staticruntime "on"
 
-    -- Linux and GCC/Clang settings
-    filter "system:linux or toolset:gcc or toolset:clang"
-        buildoptions { "-include pch.h" }
-    
-    filter "files:global/headers.cpp"   
-        buildoptions { "/Ycheaders.h" }
-    
+    filter {}

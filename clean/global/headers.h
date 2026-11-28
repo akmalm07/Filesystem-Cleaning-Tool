@@ -1,4 +1,4 @@
-
+#pragma once
 
 #include <iostream>
 #include <fstream>
@@ -12,7 +12,6 @@
 #include <algorithm>
 #include <thread>
 #include <functional>
-#include <sstream>
 #include <mutex>
 #include <chrono>
 

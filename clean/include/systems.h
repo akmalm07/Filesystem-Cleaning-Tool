@@ -1,50 +1,26 @@
 #pragma once
 
-#define _GIT_EXISTS
+#include <cstdint>
+#include <filesystem>
+#include <optional>
+#include <string>
+#include <string_view>
 
-namespace sys
+namespace clean
 {
-#if defined(_WIN32) || defined(_WIN64)
-	constexpr const char* clear = "cls";
-	constexpr const char* mkdir = "mkdir";
-	constexpr const char* rmdir = "rmdir /s /q";
-	constexpr const char* rmfile = "del /f /q";
-	constexpr const char* copyfile = "copy /y";
-	constexpr const char* movefile = "move /y";
+	struct FileIdentity
+	{
+		uint64_t volume;
+		uint64_t index;
 
+		bool operator==(const FileIdentity&) const = default;
+	};
 
-	constexpr const char* cd = "cd";
-
-#elif defined(__linux__) || defined(__APPLE__)
-	constexpr const char* clear = "clear";
-	constexpr const char* mkdir = "mkdir -p";
-	constexpr const char* rmdir = "rm -rf";
-	constexpr const char* rmfile = "rm -f";
-	constexpr const char* copyfile = "cp -f";
-	constexpr const char* movefile = "mv -f";
-
-#else
-	constexpr const char* clear = "clear";
-	constexpr const char* mkdir = "mkdir -p";
-#endif
-
-#ifdef _GIT_EXISTS
-	constexpr const char* gitstatus = "git status";
-	constexpr const char* gitadd = "git add .";
-	constexpr const char* gitcommit = "git commit -m";
-	constexpr const char* gitinit = "git init";
-	constexpr const char* gitcheck = "git --version";
-
-#else
-	constexpr const char* gitstatus = "echo 'Error, GIT is not installed! This tool cannot funciton without git!'";
-	constexpr const char* gitadd = "echo 'Error, GIT is not installed! This tool cannot funciton without git!'";
-	constexpr const char* gitcommit = "echo 'Error, GIT is not installed! This tool cannot funciton without git!' && ";
-#endif
-
-
-	bool user_said_yes_repeat();
-
-	void sleep_for_milliseconds(unsigned int seconds);
-
-	bool git_exists();
+	std::string path_text(const std::filesystem::path& path);
+	std::filesystem::path path_from_text(std::string_view text);
+	bool is_internal_path_component(const std::filesystem::path& path);
+	bool is_filesystem_link(const std::filesystem::path& path);
+	bool has_link_component(const std::filesystem::path& root, const std::filesystem::path& relative);
+	std::optional<FileIdentity> file_identity(const std::filesystem::path& path);
+	bool move_without_replacing(const std::filesystem::path& source, const std::filesystem::path& target);
 }

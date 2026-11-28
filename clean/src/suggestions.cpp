@@ -1,5 +1,6 @@
 #include "headers.h"
 #include "suggestions.h"
+#include "systems.h"
 
 #include <limits>
 #include <numeric>
@@ -9,12 +10,6 @@ namespace clean
 {
 	namespace
 	{
-		std::string path_text(const fs::path& path)
-		{
-			auto text = path.generic_u8string();
-			return std::string(text.begin(), text.end());
-		}
-
 		char lower_ascii(char c)
 		{
 			return c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : c;
